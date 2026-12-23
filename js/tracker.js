@@ -207,9 +207,13 @@
       // Ignore pixel blockers gracefully
     }
 
-    // Server-side CAPI / TikTok Events API relay (fires silently on Cloudflare Pages)
-    const isHttp = /^https?:$/i.test(window.location.protocol);
-    if (isHttp && pixelConfig.capiEndpoint && !window.location.hostname.includes('github.io')) {
+    // Server-side CAPI / TikTok Events API relay (fires only on real backend hosts like Cloudflare Pages)
+    const host = window.location.hostname;
+    const isBackendHost = /^https?:$/i.test(window.location.protocol)
+      && !host.includes('github.io')
+      && host !== 'localhost'
+      && host !== '127.0.0.1';
+    if (isBackendHost && pixelConfig.capiEndpoint) {
       fetch(pixelConfig.capiEndpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -246,8 +250,12 @@
       ref_code: record.ref_code || ''
     });
 
-    const isHttp = /^https?:$/i.test(window.location.protocol);
-    if (isHttp && pixelConfig.leadEndpoint && !window.location.hostname.includes('github.io')) {
+    const host = window.location.hostname;
+    const isBackendHost = /^https?:$/i.test(window.location.protocol)
+      && !host.includes('github.io')
+      && host !== 'localhost'
+      && host !== '127.0.0.1';
+    if (isBackendHost && pixelConfig.leadEndpoint) {
       try {
         await fetch(pixelConfig.leadEndpoint, {
           method: 'POST',
